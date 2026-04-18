@@ -1,0 +1,28 @@
+## MODIFIED Requirements
+
+### Requirement: Runner executes approved scenarios
+The Runner Agent SHALL load the project config, start the target application, wait for the ready check, **execute shared setup if setup.yaml exists**, then execute all scenarios in `scenarios/approved/` sequentially.
+
+For each scenario, the Runner SHALL:
+1. **Seed the variable context with shared setup captures**
+2. Execute scenario-specific preconditions in order via the HTTP client
+3. Execute the action via the HTTP client
+4. Evaluate all assertions via the assertion engine
+5. Record the result: `pass` (all assertions pass), `fail` (any assertion fails), `blocked` (precondition failure), or `error` (runner-level failure such as timeout)
+6. Execute teardown if configured
+
+#### Scenario: Runner executes a passing scenario
+- **WHEN** the Runner executes a scenario whose preconditions succeed, action returns expected response, and all assertions pass
+- **THEN** the scenario result SHALL be `pass`
+
+#### Scenario: Runner handles assertion failure
+- **WHEN** the Runner executes a scenario where the action succeeds but one assertion fails
+- **THEN** the scenario result SHALL be `fail` with details of which assertion failed and the actual vs expected values
+
+#### Scenario: Runner handles blocked scenario
+- **WHEN** a precondition step returns a non-2xx status
+- **THEN** the scenario result SHALL be `blocked` with details of which precondition step failed
+
+#### Scenario: Runner passes shared context to each scenario
+- **WHEN** shared setup captured `admin_token` and `tenant_id`, and a scenario references `{{admin_token}}` in its action
+- **THEN** the Runner SHALL pass the shared variables to the scenario executor and the scenario SHALL resolve `{{admin_token}}` without its own login precondition

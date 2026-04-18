@@ -1,0 +1,39 @@
+import { loadProjectConfig } from "../config/loader.js";
+import { loadScenario, executeScenario } from "../scenario/executor.js";
+import type { VariableContext } from "../http/interpolation.js";
+
+const args = process.argv.slice(2);
+const projectName = args[0];
+const scenarioFile = args[1];
+
+if (!projectName || !scenarioFile) {
+  console.error("Usage: run-scenario <project-name> <scenario-file> [--context '<json>']");
+  process.exit(1);
+}
+
+let initialContext: VariableContext = {};
+const contextIdx = args.indexOf("--context");
+if (contextIdx !== -1 && args[contextIdx + 1]) {
+  try {
+    initialContext = JSON.parse(args[contextIdx + 1]);
+  } catch {
+    console.error("Invalid --context JSON");
+    process.exit(1);
+  }
+}
+
+try {
+  const config = loadProjectConfig(projectName);
+  const scenario = loadScenario(scenarioFile);
+  const result = await executeScenario(
+    scenario,
+    config.base_url,
+    config.runner.timeout_per_scenario_seconds * 1000,
+    initialContext
+  );
+  console.log(JSON.stringify(result, null, 2));
+  process.exit(result.status === "pass" ? 0 : 1);
+} catch (err) {
+  console.error((err as Error).message);
+  process.exit(2);
+}

@@ -1,0 +1,21 @@
+name: mock-api
+repo_path: /tmp/mock-api-project
+openspec_path: openspec/
+
+kind: api
+
+app:
+  start_command: "node server.js"
+  working_dir: "."
+  ready_check:
+    type: http
+    url: "http://localhost:9999/health"
+    timeout_seconds: 10
+  stop_command: null
+
+base_url: "http://localhost:9999"
+
+runner:
+  on_failure: continue
+  parallel: false
+  timeout_per_scenario_seconds: 30

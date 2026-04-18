@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+
+# Generated QA outputs (per-project)
+projects/*/reports/
+projects/*/state/
+projects/*/design-summary.md
