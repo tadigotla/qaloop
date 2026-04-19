@@ -1,6 +1,22 @@
 import type { HttpResponse } from "../http/client.js";
 import { resolvePath } from "./path.js";
 
+const MAX_ACTUAL_LENGTH = 200;
+
+/**
+ * Sanitize a value for safe JSON serialization in assertion results.
+ * Truncates long strings and strips control characters.
+ */
+function sanitizeActual(value: unknown): unknown {
+  if (typeof value === "string" && value.length > MAX_ACTUAL_LENGTH) {
+    return value.slice(0, MAX_ACTUAL_LENGTH).replace(/[\x00-\x1f\x7f]/g, " ") + "…";
+  }
+  if (typeof value === "string") {
+    return value.replace(/[\x00-\x1f\x7f]/g, " ");
+  }
+  return value;
+}
+
 export interface Assertion {
   check: "status" | "body" | "header";
   expected?: number;
@@ -65,7 +81,7 @@ function evaluateBody(
     return {
       passed: actual === assertion.equals,
       description: `body.${path} equals ${JSON.stringify(assertion.equals)}`,
-      actual,
+      actual: sanitizeActual(actual),
       expected: assertion.equals,
     };
   }
@@ -86,7 +102,7 @@ function evaluateBody(
     return {
       passed: passes,
       description: `body.${path} contains "${assertion.contains}"`,
-      actual,
+      actual: sanitizeActual(actual),
       expected: assertion.contains,
     };
   }
@@ -107,7 +123,7 @@ function evaluateBody(
     return {
       passed: passes,
       description: `body.${path} matches /${assertion.matches}/`,
-      actual,
+      actual: sanitizeActual(actual),
       expected: assertion.matches,
     };
   }

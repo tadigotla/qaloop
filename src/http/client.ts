@@ -3,6 +3,7 @@ export interface HttpRequest {
   url: string;
   headers?: Record<string, string>;
   body?: unknown;
+  content_type?: "json" | "form";
 }
 
 export interface HttpResponse {
@@ -18,10 +19,19 @@ export async function executeRequest(req: HttpRequest): Promise<HttpResponse> {
   };
 
   if (req.body !== undefined && req.method !== "GET" && req.method !== "HEAD") {
-    init.body = JSON.stringify(req.body);
     const headers = init.headers as Record<string, string>;
-    if (!headers["Content-Type"] && !headers["content-type"]) {
-      headers["Content-Type"] = "application/json";
+    if (req.content_type === "form") {
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries(req.body as Record<string, unknown>)) {
+        params.append(k, String(v));
+      }
+      init.body = params.toString();
+      headers["Content-Type"] = "application/x-www-form-urlencoded";
+    } else {
+      init.body = JSON.stringify(req.body);
+      if (!headers["Content-Type"] && !headers["content-type"]) {
+        headers["Content-Type"] = "application/json";
+      }
     }
   }
 

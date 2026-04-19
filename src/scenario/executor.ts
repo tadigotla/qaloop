@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { parse as parseYaml } from "yaml";
-import { scenarioSchema, type ScenarioFile, type Precondition } from "./schema.js";
+import { scenarioSchema, type ScenarioFile, type Precondition, type Action } from "./schema.js";
 import { executeRequest, buildUrl, type HttpResponse } from "../http/client.js";
 import { interpolateString, interpolateValue, type VariableContext } from "../http/interpolation.js";
 import { captureVariables } from "../http/capture.js";
@@ -53,6 +53,7 @@ async function executePreconditions(
         url,
         headers,
         body,
+        content_type: pre.content_type,
       });
     } catch (err) {
       return {
@@ -156,21 +157,23 @@ async function runScenario(
   }
 
   // Execute action
-  const url = buildUrl(baseUrl, interpolateString(scenario.action.path, ctx));
-  const headers = scenario.action.headers
-    ? (interpolateValue(scenario.action.headers, ctx) as Record<string, string>)
+  const action = scenario.action as Action;
+  const url = buildUrl(baseUrl, interpolateString(action.path, ctx));
+  const headers = action.headers
+    ? (interpolateValue(action.headers, ctx) as Record<string, string>)
     : undefined;
-  const body = scenario.action.body
-    ? interpolateValue(scenario.action.body, ctx)
+  const body = action.body
+    ? interpolateValue(action.body, ctx)
     : undefined;
 
   let response: HttpResponse;
   try {
     response = await executeRequest({
-      method: scenario.action.method,
+      method: action.method,
       url,
       headers,
       body,
+      content_type: action.content_type,
     });
   } catch (err) {
     return makeResult("error", [], `Action failed: ${(err as Error).message}`);

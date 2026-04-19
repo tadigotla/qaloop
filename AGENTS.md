@@ -89,6 +89,43 @@ assertions:
     exists: true
 ```
 
+### Web Scenarios (kind: web)
+
+For browser-based testing, use `kind: web` with step-based actions:
+
+```yaml
+scenario_id: webui-launcher--wizard-shown
+spec_ref: openspec/specs/webui-launcher/spec.md#startup-wizard
+spec_requirement: "Wizard handles the no-active-visit case"
+kind: web
+
+action:
+  steps:
+    - goto: /
+    - waitFor: "#wizard"
+    - assert:
+        selector: "#wizard"
+        text_contains: "new visit"
+    - assert:
+        selector: "#wizard form"
+        exists: true
+```
+
+**Step types:** `goto`, `click`, `type`, `fill`, `submit`, `waitFor`, `wait`, `assert`
+
+**Web assertions:**
+
+| Field | Description |
+|-------|-------------|
+| `selector` + `exists` | Element exists (true/false) |
+| `selector` + `text_contains` | Element text includes substring |
+| `selector` + `count` | Number of matching elements |
+| `selector` + `attribute` + `equals` | Element attribute value |
+| `url` | Current URL pathname equals |
+| `url_contains` | Current URL includes substring |
+
+Web scenarios use Playwright (Chromium headless). Preconditions and cleanup still use HTTP.
+
 ### Shared Setup (setup.yaml)
 
 Each project can have a `projects/<project>/setup.yaml` that defines common precondition steps executed **once per run**. Variables captured in setup are available to all scenarios via `{{variable}}` interpolation.
@@ -157,7 +194,7 @@ Structured checks evaluated mechanically:
 | check    | fields                        | description                          |
 |----------|-------------------------------|--------------------------------------|
 | `status` | `expected`                    | HTTP status code equals expected     |
-| `body`   | `path` + one of below        | JSON body at dot-notation path       |
+| `body`   | `path` + one of below        | JSON body at dot-notation path (use `path: ""` for full-body HTML matching) |
 |          | `equals`                      | Strict equality                      |
 |          | `exists`                      | Path resolves (true) or not (false)  |
 |          | `contains`                    | String contains substring            |
@@ -176,6 +213,7 @@ Agents invoke these via `npx tsx src/cli/<tool>.ts`:
 | `run-scenario <project> <file> [--context json]`| Execute one scenario, print result JSON        |
 | `generate-report <project> <results-json-file>`| Generate markdown report + coverage state      |
 | `verify-scenario <project> <scenario-file>`   | Lint a scenario against the codebase (endpoints, schemas, response fields, permissions, idempotency) |
+| `run-web-scenario <project> <file> [--context json] [--headed]` | Execute a web (Playwright) scenario, print result JSON |
 
 ## Constraints
 

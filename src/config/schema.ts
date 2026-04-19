@@ -32,6 +32,7 @@ export const codebaseSchema = z
     routes_glob: z.string().optional(),
     tests_glob: z.string().optional(),
     permissions_path: z.string().optional(),
+    config_glob: z.string().optional(),
   })
   .optional();
 

@@ -1,4 +1,5 @@
 export function resolvePath(obj: unknown, path: string): unknown {
+  if (path === "") return obj;
   const segments = path.split(".");
   let current: unknown = obj;
 

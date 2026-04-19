@@ -102,16 +102,29 @@ Read the file and build a map of **which roles have which permissions**. For exa
 
 **This is critical for 403 scenarios.** Before writing a scenario that expects 403 for a role, verify the role actually LACKS the permission. If it has the permission, do NOT generate the 403 scenario — note it in the design summary instead.
 
-### 4e. Read shared setup file
+### 4e. Read project config/data files for resource names
+
+If `codebase.config_glob` is configured, read the matching files to discover **real resource names** used by the running application: device names, block IDs, entity names, user accounts, etc.
+
+**WARNING:** Test fixtures create synthetic resources (e.g., `test_device`, `ui-block-a`) that only exist during tests. The running demo/stage app uses different names from its config files. Always prefer names from project config files over names from test fixtures.
+
+Also look for **form-encoded endpoints** while reading route handlers:
+- Python/FastAPI: parameters with `= Form(...)` or `= Form(default)` indicate form-encoded endpoints
+- Node/Express: `multer`, `express.urlencoded()` middleware
+- For form endpoints, generate scenarios with `content_type: form` on the action
+
+### 4f. Read shared setup file
 
 Check if `projects/<project>/setup.yaml` exists. If it does, read it and note which variables are available from shared setup (e.g., `admin_token`, `tenant_id`, `community_id`). Scenarios you generate should reference these shared variables instead of repeating login preconditions.
 
-### 4f. Build your reference
+### 4g. Build your reference
 
 Before generating any scenarios, you should know:
 - Every endpoint that exists (method + path)
 - What schema each endpoint uses (field names, required/optional, casing)
+- **Which endpoints are form-encoded** (vs JSON)
 - What auth/permissions each endpoint requires
+- **Real resource names** from project config files (not test fixtures)
 - **What permissions each role has** (from role definitions)
 - What the response body looks like for key endpoints
 - What variables are available from shared setup (setup.yaml)
@@ -136,6 +149,63 @@ npx tsx src/cli/verify-scenario.ts <project> <scenario-file>
 ```
 If the verifier reports FAIL, fix the issues and re-verify before proposing. The verifier checks endpoint existence, request body field names against schemas, response assertion paths, permissions, and idempotency.
 
+
+### HTML endpoint testing
+
+For endpoints that return HTML (identified by `response_class=HTMLResponse` in route decorators, or Jinja2 template rendering), generate scenarios using text-based assertions:
+
+```yaml
+# HTML page load + content check
+action:
+  method: GET
+  path: /block/ui-block-a
+
+assertions:
+  - check: status
+    expected: 200
+  - check: body
+    path: ""
+    contains: "ui-block-a"
+  - check: body
+    path: ""
+    matches: "class=\"ticket-row\""
+```
+
+Guidelines:
+- Use `path: ""` to match against the full HTML response body
+- Use `contains` for text presence: element content, IDs, data values
+- Use `matches` for HTML structure: CSS classes, attributes, element patterns
+- Prefer data values and IDs (stable) over UI labels (may change with redesigns)
+- These assertions check that the server renders expected content — they don't test JavaScript behavior or user interactions
+
+### Web (Playwright) scenario testing
+
+For spec requirements that describe **user interactions** (clicking buttons, filling forms, navigating between pages, verifying dynamic content), generate `kind: web` scenarios:
+
+```yaml
+kind: web
+action:
+  steps:
+    - goto: /
+    - waitFor: "#wizard"
+    - click: "#start-btn"
+    - waitFor: ".confirmation-dialog"
+    - assert:
+        selector: ".confirmation-dialog"
+        text_contains: "Confirm"
+```
+
+When to use `kind: web` vs `kind: api`:
+- **api**: JSON endpoints, status codes, response body fields
+- **api + HTML text**: Page content checks (body contains) — no interaction needed
+- **web**: Click, type, form submit, navigation, dynamic content, element visibility
+
+Guidelines for web scenarios:
+- Always `waitFor` before `assert` — browser content is async
+- Use stable selectors: `#id`, `[data-testid="..."]`, semantic elements
+- Avoid fragile selectors: `.css-abc123`, deeply nested paths
+- Preconditions and cleanup still use HTTP (API calls)
+- Web scenarios are slower (~1-5s each) — use only when interaction is genuinely needed
 
 ### What to test per requirement
 - **Happy path**: Primary success flow

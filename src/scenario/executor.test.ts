@@ -41,6 +41,16 @@ beforeAll(async () => {
         return;
       }
 
+      if (req.url === "/api/form-test" && req.method === "POST") {
+        // Echo back the content-type to verify form encoding
+        res.writeHead(200);
+        res.end(JSON.stringify({
+          content_type: req.headers["content-type"],
+          body_raw: body,
+        }));
+        return;
+      }
+
       if (req.url === "/api/fail-setup") {
         res.writeHead(401);
         res.end(JSON.stringify({ error: "unauthorized" }));
@@ -156,6 +166,26 @@ describe("executeScenario", () => {
       `http://localhost:${port}`,
       5000,
       { token: "test-jwt-token" }
+    );
+    expect(result.status).toBe("pass");
+  });
+
+  it("sends form-encoded body when content_type is form", async () => {
+    const result = await executeScenario(
+      baseScenario({
+        action: {
+          method: "POST",
+          path: "/api/form-test",
+          content_type: "form",
+          body: { mark: "FLAG", note: "test note" },
+        },
+        assertions: [
+          { check: "status", expected: 200 },
+          { check: "body", path: "content_type", contains: "x-www-form-urlencoded" },
+        ],
+      }),
+      `http://localhost:${port}`,
+      5000
     );
     expect(result.status).toBe("pass");
   });

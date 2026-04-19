@@ -34,6 +34,14 @@ try {
   console.log(JSON.stringify(result, null, 2));
   process.exit(result.status === "pass" ? 0 : 1);
 } catch (err) {
-  console.error((err as Error).message);
+  console.log(JSON.stringify({
+    scenario_id: scenarioFile,
+    spec_ref: "unknown",
+    spec_requirement: "unknown",
+    status: "error",
+    assertions: [],
+    error: (err as Error).message,
+    duration_ms: 0,
+  }));
   process.exit(2);
 }

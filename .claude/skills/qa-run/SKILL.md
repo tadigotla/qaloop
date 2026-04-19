@@ -82,13 +82,12 @@ If `setup.yaml` does not exist, proceed with an empty context.
 
 ## Step 6. Execute approved scenarios
 
-For each approved scenario YAML file:
+For each approved scenario YAML file, check the `kind` field:
 
-```bash
-npx tsx src/cli/run-scenario.ts <project-name> <scenario-file-path> --context '<shared-context-json>'
-```
+- `kind: api` (or absent) → `npx tsx src/cli/run-scenario.ts <project> <file> --context '<json>'`
+- `kind: web` → `npx tsx src/cli/run-web-scenario.ts <project> <file> --context '<json>'`
 
-Where `<shared-context-json>` is the JSON string of captured variables from shared setup (or `'{}'` if no setup.yaml).
+Both return the same JSON result format. Web scenarios launch Playwright (Chromium headless).
 
 Collect each JSON result. Print a one-line status per scenario as it completes:
 ```

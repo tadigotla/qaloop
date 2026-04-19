@@ -106,6 +106,48 @@ describe("body assertions", () => {
     expect(result.passed).toBe(true);
   });
 
+  it("contains — passes on HTML string body with empty path", () => {
+    const resp = makeResponse({
+      body: '<html><body><div id="wizard">Create new visit</div></body></html>',
+    });
+    const result = evaluateAssertion(
+      { check: "body", path: "", contains: "new visit" },
+      resp
+    );
+    expect(result.passed).toBe(true);
+  });
+
+  it("contains — fails on HTML string body when text not present", () => {
+    const resp = makeResponse({
+      body: "<html><body><h1>Dashboard</h1></body></html>",
+    });
+    const result = evaluateAssertion(
+      { check: "body", path: "", contains: "nonexistent" },
+      resp
+    );
+    expect(result.passed).toBe(false);
+  });
+
+  it("matches — passes on HTML string body with empty path", () => {
+    const resp = makeResponse({
+      body: '<html><body><div class="ticket-row">Ticket 1</div></body></html>',
+    });
+    const result = evaluateAssertion(
+      { check: "body", path: "", matches: 'class="ticket-row"' },
+      resp
+    );
+    expect(result.passed).toBe(true);
+  });
+
+  it("empty path on object body returns the object", () => {
+    const resp = makeResponse({ body: { id: 1, name: "test" } });
+    const result = evaluateAssertion(
+      { check: "body", path: "", exists: true },
+      resp
+    );
+    expect(result.passed).toBe(true);
+  });
+
   it("nested array index access", () => {
     const resp = makeResponse({
       body: { data: { items: [{ id: 1 }, { id: 2 }] } },
