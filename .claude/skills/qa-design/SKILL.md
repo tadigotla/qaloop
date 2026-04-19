@@ -130,6 +130,13 @@ Note which spec requirements already have scenarios. Skip requirements that have
 
 For each uncovered requirement, generate scenario YAML files in `projects/<project>/scenarios/proposed/`.
 
+**After generating each scenario file, run the verifier:**
+```bash
+npx tsx src/cli/verify-scenario.ts <project> <scenario-file>
+```
+If the verifier reports FAIL, fix the issues and re-verify before proposing. The verifier checks endpoint existence, request body field names against schemas, response assertion paths, permissions, and idempotency.
+
+
 ### What to test per requirement
 - **Happy path**: Primary success flow
 - **Error paths**: Explicitly described error conditions
@@ -154,6 +161,8 @@ For each uncovered requirement, generate scenario YAML files in `projects/<proje
 11. If you cannot determine the response shape or request body schema, add `designer_notes` explaining the uncertainty
 12. File naming: `<spec-slug>--<scenario-slug>.yaml`
 13. **For scenarios that create persistent data** (approval rules, users, communities), add a `cleanup` section that deletes the created resource using `{{_response.id}}` from the action response
+14. **For fields with unique constraints** (emails, codes, names that must be unique), use `{{_timestamp}}` suffix to ensure idempotency across runs (e.g., `email: "qa-{{_timestamp}}@test.com"`, `code: "PRJ-{{_timestamp}}"`)
+
 
 ### What NOT to do
 

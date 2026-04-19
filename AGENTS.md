@@ -175,6 +175,7 @@ Agents invoke these via `npx tsx src/cli/<tool>.ts`:
 | `parse-specs <project>`                        | Parse OpenSpec specs, print structured JSON     |
 | `run-scenario <project> <file> [--context json]`| Execute one scenario, print result JSON        |
 | `generate-report <project> <results-json-file>`| Generate markdown report + coverage state      |
+| `verify-scenario <project> <scenario-file>`   | Lint a scenario against the codebase (endpoints, schemas, response fields, permissions, idempotency) |
 
 ## Constraints
 
