@@ -15,6 +15,7 @@ export const actionSchema = z.object({
   headers: z.record(z.string()).optional(),
   body: z.unknown().optional(),
   content_type: z.enum(["json", "form"]).optional(),
+  follow_redirects: z.boolean().optional(),
 });
 
 export const assertionSchema = z.object({

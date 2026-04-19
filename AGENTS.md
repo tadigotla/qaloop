@@ -60,7 +60,9 @@ Human reviews proposed scenarios
 
 Each scenario is a YAML file in `projects/<project>/scenarios/<status>/`.
 
-Filename: `<spec-slug>--<scenario-slug>.yaml`
+Filename: `<capability-slug>--<requirement-slug>--<scenario-slug>.yaml`
+
+The three-level naming supports multiple scenarios per requirement (deep coverage).
 
 ```yaml
 scenario_id: user-security--login-success

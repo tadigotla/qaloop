@@ -207,15 +207,65 @@ Guidelines for web scenarios:
 - Preconditions and cleanup still use HTTP (API calls)
 - Web scenarios are slower (~1-5s each) — use only when interaction is genuinely needed
 
-### What to test per requirement
-- **Happy path**: Primary success flow
-- **Error paths**: Explicitly described error conditions
-- **Boundary conditions**: Thresholds, limits, enum edges
-- **Edge cases**: Documented in spec scenarios
+### Coverage model: one test per spec scenario
+
+**Generate one test scenario for each `#### Scenario:` block in the spec.** The parse-specs output includes scenario names and content for each requirement. Map each spec scenario to a test scenario YAML file.
+
+When a single spec scenario describes multiple test conditions, expand:
+
+**State machines:**
+```
+Spec says: "Valid transitions: review, determine_association, approve_board, ..."
+→ Generate one test scenario per transition (not one summary test)
+```
+
+**CRUD error codes:**
+```
+Spec says: "Returns 400 when X, 404 when Y, 422 when Z"
+→ Generate one test scenario per error code
+```
+
+**Permission-gated endpoints:**
+```
+Spec says: "Only management_admin can create rules"
+→ Generate TWO scenarios:
+  1. Authorized role (management_admin) → expects 201
+  2. Unauthorized role (resident) → expects 403
+  (verify roles against permission definitions first)
+```
+
+**Boundary conditions:**
+```
+Spec says: "Rate limited to 10 requests per minute"
+→ Generate one scenario testing the limit
+```
+
+**Skip and flag** spec scenarios that are not HTTP-testable:
+- Database schema/table structure → skip ("schema-only, no HTTP test")
+- Cron jobs / background processes → skip ("background process, no HTTP test")
+- Internal module design / import constraints → skip ("implementation detail")
+- UI-only behavior without routes → skip or use `kind: web` if Playwright can test it
+
+### File naming for deep coverage
+
+With multiple scenarios per requirement, use three-level naming:
+```
+<capability-slug>--<requirement-slug>--<scenario-slug>.yaml
+```
+
+Examples:
+```
+help-desk--ticket-state-machine--review-transition.yaml
+help-desk--ticket-state-machine--illegal-close-from-submitted.yaml
+help-desk--ticket-state-machine--cost-routing-below-threshold.yaml
+help-desk--ticket-crud--staff-creates-ticket.yaml
+help-desk--ticket-crud--resident-creates-ticket.yaml
+help-desk--ticket-crud--get-ticket-not-found.yaml
+```
 
 ### Rules — MUST follow
 
-1. Each scenario tests exactly ONE requirement
+1. Each scenario tests exactly ONE spec scenario (not one per requirement — one per `#### Scenario:` block)
 2. Every scenario MUST have at least one assertion
 3. **Every endpoint path MUST be verified against the route map from Step 4** — never guess
 4. **Every response body assertion MUST use paths verified from test files or route handlers** — never assume a `data` wrapper or field name
@@ -229,7 +279,7 @@ Guidelines for web scenarios:
 9. **Before generating a 403 scenario, verify the test user's role actually LACKS the required permission** by checking the role/permission definitions from Step 4d. If the role HAS the permission, do NOT generate the 403 scenario — note it in the design summary
 10. If you cannot find a matching route for a spec requirement, **skip it and flag it** in the design summary
 11. If you cannot determine the response shape or request body schema, add `designer_notes` explaining the uncertainty
-12. File naming: `<spec-slug>--<scenario-slug>.yaml`
+12. File naming: `<capability-slug>--<requirement-slug>--<scenario-slug>.yaml` (three levels for deep coverage)
 13. **For scenarios that create persistent data** (approval rules, users, communities), add a `cleanup` section that deletes the created resource using `{{_response.id}}` from the action response
 14. **For fields with unique constraints** (emails, codes, names that must be unique), use `{{_timestamp}}` suffix to ensure idempotency across runs (e.g., `email: "qa-{{_timestamp}}@test.com"`, `code: "PRJ-{{_timestamp}}"`)
 
@@ -256,7 +306,18 @@ Create `projects/<project>/design-summary.md`:
 **Date:** <ISO timestamp>
 **Specs analyzed:** <count>
 **Requirements found:** <count>
+**Spec scenarios found:** <count>
 **Routes discovered:** <count>
+
+## Coverage
+
+| Metric | Count |
+|--------|-------|
+| Spec scenarios (#### Scenario blocks) | <total> |
+| Test scenarios generated (this run) | <new> |
+| Test scenarios already existing | <existing> |
+| Spec scenarios skipped (not HTTP-testable) | <skipped> |
+| **Coverage ratio** | <covered>/<total> |
 
 ## Codebase Reconnaissance
 
@@ -266,8 +327,8 @@ Endpoints discovered: <count>
 
 ## New Scenarios Proposed
 
-| Scenario ID | Spec Reference | Endpoint | Requirement |
-|-------------|----------------|----------|-------------|
+| Scenario ID | Spec Reference | Spec Scenario | Endpoint |
+|-------------|----------------|---------------|----------|
 | ... | ... | ... | ... |
 
 ## Skipped (Already Covered)
@@ -276,10 +337,16 @@ Endpoints discovered: <count>
 |----------------|-------------|--------------------|
 | ... | ... | <count> |
 
+## Skipped — Not HTTP-Testable
+
+| Spec Reference | Spec Scenario | Reason |
+|----------------|---------------|--------|
+| ... | ... | schema-only / cron job / internal module / UI-only |
+
 ## Flagged — No Matching Route
 
-| Spec Reference | Requirement | Issue |
-|----------------|-------------|-------|
+| Spec Reference | Spec Scenario | Issue |
+|----------------|---------------|-------|
 | ... | ... | No route found for ... |
 
 ## Flagged — Uncertain Response Shape
@@ -292,7 +359,7 @@ Endpoints discovered: <count>
 ## Scenario Template
 
 ```yaml
-scenario_id: <spec-slug>--<scenario-slug>
+scenario_id: <capability-slug>--<requirement-slug>--<scenario-slug>
 spec_ref: <openspec/specs/capability/spec.md#requirement-slug>
 spec_requirement: "<exact requirement text from spec>"
 status: proposed

@@ -4,6 +4,7 @@ export interface HttpRequest {
   headers?: Record<string, string>;
   body?: unknown;
   content_type?: "json" | "form";
+  follow_redirects?: boolean;
 }
 
 export interface HttpResponse {
@@ -33,6 +34,10 @@ export async function executeRequest(req: HttpRequest): Promise<HttpResponse> {
         headers["Content-Type"] = "application/json";
       }
     }
+  }
+
+  if (req.follow_redirects === false) {
+    init.redirect = "manual";
   }
 
   const response = await fetch(req.url, init);

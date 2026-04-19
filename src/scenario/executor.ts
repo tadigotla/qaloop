@@ -174,6 +174,7 @@ async function runScenario(
       headers,
       body,
       content_type: action.content_type,
+      follow_redirects: action.follow_redirects,
     });
   } catch (err) {
     return makeResult("error", [], `Action failed: ${(err as Error).message}`);
