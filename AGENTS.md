@@ -1,4 +1,4 @@
-# QA Agent System — Shared Context
+# QALoop — Shared Agent Context
 
 This file is read by both the Designer and Runner agents. It describes the project layout, scenario format, and available CLI tools.
 
@@ -14,7 +14,7 @@ The agents are Claude Code skills:
 ## Project Layout
 
 ```
-qa-agent/
+qaloop/
 ├── .claude/skills/
 │   ├── qa-design/SKILL.md   # Designer Agent skill
 │   └── qa-run/SKILL.md      # Runner Agent skill
@@ -36,7 +36,7 @@ qa-agent/
 ## Workflow
 
 ```
-/qa:design example
+/qa:design mock-api
     │
     ├── parses OpenSpec specs
     ├── reads target project's route files + test files
@@ -48,7 +48,7 @@ Human reviews proposed scenarios
     ├── mv scenarios/proposed/foo.yaml scenarios/approved/
     │
     ▼
-/qa:run example
+/qa:run mock-api
     │
     ├── starts target app
     ├── executes each approved scenario via HTTP
@@ -133,7 +133,7 @@ Web scenarios use Playwright (Chromium headless). Preconditions and cleanup stil
 Each project can have a `projects/<project>/setup.yaml` that defines common precondition steps executed **once per run**. Variables captured in setup are available to all scenarios via `{{variable}}` interpolation.
 
 ```yaml
-# projects/example/setup.yaml
+# projects/<name>/setup.yaml
 steps:
   - name: "Login as admin"
     method: POST

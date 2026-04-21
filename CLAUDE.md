@@ -1,12 +1,12 @@
-# QA Agent System
+# QALoop
 
 Spec-driven QA system with two AI agents that validate API projects against OpenSpec specifications.
 
 ## Quick Reference
 
 ```bash
-/qa-design example    # Designer: reads specs + code, proposes test scenarios
-/qa-run example       # Runner: seeds DB, executes approved scenarios, generates report
+/qa-design mock-api    # Designer: reads specs + code, proposes test scenarios
+/qa-run mock-api       # Runner: seeds DB, executes approved scenarios, generates report
 ```
 
 Workflow: design → review proposed YAML → `mv proposed/* approved/` → run → read report.
@@ -54,7 +54,7 @@ npm run build         # TypeScript build
 
 ### Adding a new project
 
-1. Create `projects/<name>/config.yaml` (see `projects/example/config.yaml` as reference)
+1. Create `projects/<name>/config.yaml` (see `projects/mock-api/config.yaml` as reference)
 2. Create `projects/<name>/setup.yaml` with login steps for each role
 3. Create scenario directories: `scenarios/{proposed,approved,rejected}/`
 4. Run `/qa-design <name>` to generate scenarios

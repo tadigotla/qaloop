@@ -3,7 +3,13 @@ dist/
 *.tsbuildinfo
 .env
 
-# Generated QA outputs (per-project)
+# User-added project workspaces are local by default.
+# The shipped `mock-api` example is tracked; anything else under projects/ is ignored.
+projects/*
+!projects/mock-api/
+!projects/README.md
+
+# Generated QA outputs (per-project) — ignored even inside tracked projects
 projects/*/reports/
 projects/*/state/
 projects/*/design-summary.md

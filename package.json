@@ -1,7 +1,9 @@
 {
-  "name": "qa-agent",
+  "name": "qaloop",
   "version": "0.1.0",
+  "description": "Spec-driven QA system where a Designer agent proposes test scenarios, a human approves, and a Runner agent executes them — closing the loop between specs and tests.",
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "build": "tsc",
     "test": "vitest run",

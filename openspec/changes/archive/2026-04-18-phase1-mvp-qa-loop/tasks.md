@@ -9,7 +9,7 @@
 - [x] 2.1 Implement config schema with Zod validation in `src/config/schema.ts` — all fields from the project-config spec
 - [x] 2.2 Implement config loader in `src/config/loader.ts` — reads `projects/<name>/config.yaml`, validates, returns typed config
 - [x] 2.3 Create `src/cli/validate-config.ts` — CLI entry point that loads config and prints JSON or error
-- [x] 2.4 Write Example project config at `projects/example/config.yaml` pointing at `/path/to/target-repo`
+- [x] 2.4 Write example project config at `projects/<name>/config.yaml` pointing at the target repo
 - [x] 2.5 Write tests for config loader (valid config, missing fields, invalid kind)
 
 ## 3. OpenSpec Reader
